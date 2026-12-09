@@ -1,0 +1,89 @@
+### =====================================================================
+### REST API requests for the live demo.
+### Open in IntelliJ IDEA (HTTP Client) or VS Code ("REST Client" extension)
+### and click "Run" above each request. Change @baseUrl for the cloud server.
+### =====================================================================
+@baseUrl = http://localhost:8080
+
+### 1. Health check (is the backend running? which image storage?)
+GET {{baseUrl}}/api/health
+
+### 2. Public search: all verified FOUND phones
+GET {{baseUrl}}/api/items?type=FOUND&category=PHONE
+
+### 3. Keyword search
+GET {{baseUrl}}/api/items?q=samsung
+
+### 4. Login as a student -> copy "token" from the response into @token below
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "anna@campus.lv",
+  "password": "Student@123"
+}
+
+### paste the token here
+@token = PASTE_TOKEN_HERE
+
+### 5. Who am I?
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### 6. Create a LOST report (JSON body -> ItemRequest record in Java)
+POST {{baseUrl}}/api/items
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "type": "LOST",
+  "title": "Silver HP laptop",
+  "description": "HP EliteBook 840 with a sticker of a cat on the lid",
+  "category": "LAPTOP",
+  "location": "Computer Lab 3",
+  "eventDate": "2026-12-08",
+  "imageUrl": null
+}
+
+### 7. My reports (includes reports waiting for verification)
+GET {{baseUrl}}/api/items/mine
+Authorization: Bearer {{token}}
+
+### 8. Suggested matches for item 1
+GET {{baseUrl}}/api/items/1/matches
+
+### 9. Validation error example -> 400 {"error": "Title is required"}
+POST {{baseUrl}}/api/items
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "type": "LOST",
+  "title": "",
+  "description": "x",
+  "category": "KEYS",
+  "location": "Canteen",
+  "eventDate": "2026-12-08"
+}
+
+### 10. No token -> 401 Unauthorized
+POST {{baseUrl}}/api/items
+Content-Type: application/json
+
+{}
+
+### 11. Student calling an admin endpoint -> 403 Forbidden
+GET {{baseUrl}}/api/admin/stats
+Authorization: Bearer {{token}}
+
+### 12. Upload a photo (multipart/form-data)
+POST {{baseUrl}}/api/uploads/image
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="photo.jpg"
+Content-Type: image/jpeg
+
+< ./photo.jpg
+--boundary--
